@@ -42,7 +42,7 @@
     "@tanstack/eslint-plugin-query": "5.108.4",
     "@astrojs/check": "0.9.12",
     "@astrojs/node": "11.1.14",
-    "@astrojs/vercel": "11.0.22",
+    "@astrojs/vercel": "12.0.0",
     "@astrojs/netlify": "8.2.14",
     "@astrojs/cloudflare": "14.4.9",
     "eslint-plugin-astro": "1.7.0",
