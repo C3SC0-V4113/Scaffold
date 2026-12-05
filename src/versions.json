@@ -48,7 +48,7 @@
     "eslint-plugin-astro": "1.7.0",
     "typescript-eslint": "8.74.0",
     "prettier-plugin-astro": "1.1.2",
-    "motion": "14.14.0"
+    "motion": "15.0.1"
   },
   "astroOverrides": {
     "@vitejs/plugin-react": "6.3.0"
