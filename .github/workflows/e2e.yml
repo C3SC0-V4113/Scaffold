@@ -90,7 +90,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           check-latest: true
@@ -139,7 +139,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           # The nightly tests upstream @latest, whose engines minimum can outpace the runner image by a patch.
@@ -243,7 +243,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           check-latest: true
