@@ -1,5 +1,17 @@
 # purrfold
 
+## 0.12.0
+
+### Minor Changes
+
+- 08263cd: Pin `@astrojs/vercel` 12 in generated Astro apps that use the Vercel adapter, up from 11. The generated adapter config is unchanged; with 12, Vercel functions built on Node 26 now default to the nodejs26.x runtime, and Node 20 builds emit a deprecation warning.
+- 3219dc9: Pin Motion for React 15 in generated apps, up from 14. Projects generated with `--motion` now install the new major. The generated motion wrapper needs no changes: Motion 15 now renders its `opacity: 0` initial state as `0.001` on mount, which looks the same, and the SVG and lazy-loaded layout/drag changes do not apply to it.
+
+### Patch Changes
+
+- 8f378a6: Generated CI workflows now pin actions/setup-node v7.2.0.
+- 84c04af: Update the dependency pins for generated apps: React Router 8.5.3, eslint-config-next 16.5.1, eslint-config-prettier 10.1.9, eslint-import-resolver-typescript 4.4.6, eslint-plugin-react-you-might-not-need-an-effect 1.4.0, Prettier 3.10.2, lint-staged 17.7.0, Vitest 5.1.2, Playwright 1.65.2, Node types 26.6.11, Commitlint 21.3.0, lucide-react 1.88.0, Tabler icons 3.56.0, Astro 7.4.14 and its Node 11.1.15 and Cloudflare 14.4.10 adapters, TanStack Query 5.108.6, typescript-eslint 8.75.0, Vite 8.4.1, the React plugin 6.3.1, and the pnpm fallback 12.26.0.
+
 ## 0.11.7
 
 ### Patch Changes
