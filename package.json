@@ -58,7 +58,7 @@
     "prepublishOnly": "npm run check"
   },
   "dependencies": {
-    "@inquirer/prompts": "^8.5.2",
+    "@inquirer/prompts": "^9.0.0",
     "commander": "^15.0.0",
     "execa": "^10.0.0",
     "fs-extra": "^11.3.2"
