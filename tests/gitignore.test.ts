@@ -71,7 +71,7 @@ const baseEntries = [
   'test-results/',
   'blob-report/',
 ];
-const cloudflareEntries = ['.wrangler/', '.dev.vars', 'worker-configuration.d.ts'];
+const cloudflareEntries = ['.cloudflare/', '.wrangler/', '.dev.vars', 'worker-configuration.d.ts'];
 
 describe('generated .gitignore', () => {
   it('always appends the entries purrfold itself creates', async () => {

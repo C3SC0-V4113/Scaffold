@@ -16,6 +16,12 @@ export const agentStateDirs = ['.claude/worktrees', '.codegraph', '.atl'];
 /** Playwright output. Its report bundles minified trace-viewer scripts. */
 export const testReportDirs = ['playwright-report', 'test-results', 'blob-report'];
 
+/**
+ * Where the Cloudflare adapter 15 and later write the built Worker. The bundle
+ * is minified output, so reading it fails lint, format and doctor after a build.
+ */
+export const cloudflareOutputDir = '.cloudflare';
+
 /** The Cloudflare adapter's tooling writes wrangler state and generated worker types. */
 export function usesCloudflareAdapter(options: Partial<Pick<CreateOptions, 'ssr' | 'astroAdapter'>>) {
   return Boolean(options.ssr) && options.astroAdapter === 'cloudflare';

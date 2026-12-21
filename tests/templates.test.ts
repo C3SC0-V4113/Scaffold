@@ -167,6 +167,25 @@ describe('template snapshots', () => {
     );
   });
 
+  it('keeps the built Worker out of every quality tool only for the Astro Cloudflare adapter', () => {
+    const { layout } = getFrameworkAdapter('astro');
+    const base = { framework: 'astro' as const, motion: false, query: false, unit: false, e2e: false };
+    const doctorFiles = (options: Partial<CreateOptions>) =>
+      (
+        JSON.parse(renderReactDoctorConfigTemplate(layout, { ...base, ...options }, 'astro')) as {
+          ignore: { files: string[] };
+        }
+      ).ignore.files;
+    const cloudflare = { ssr: true, astroAdapter: 'cloudflare' as const };
+    const node = { ssr: true, astroAdapter: 'node' as const };
+
+    expect(renderEslintConfig({ ...base, ...cloudflare })).toContain("    '.cloudflare/**',");
+    expect(renderEslintConfig({ ...base, ...node })).not.toContain('.cloudflare');
+    expect(doctorFiles(cloudflare)).toContain('.cloudflare/**');
+    expect(doctorFiles(node)).not.toContain('.cloudflare/**');
+    expect(prettierIgnore.split('\n')).toContain('.cloudflare');
+  });
+
   it('suppresses only React Doctor 0.5.4 reduced-motion false positives for Motion projects', () => {
     const config = renderReactDoctorConfig('next', true);
 
