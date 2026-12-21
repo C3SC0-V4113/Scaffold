@@ -13,6 +13,17 @@ npx purrfold@latest my-app
 
 V1 supports new projects created with `create-next-app@latest`, `create-astro@latest`, `create-vite@latest`, or `create-react-router@latest`. It does not retrofit existing apps.
 
+### Node version
+
+The CLI runs on Node 22.13.0 or newer. The apps it generates can need a newer one, because each framework sets its own minimum:
+
+- Next.js: 20.9
+- Vite: 20.19 or 22.12
+- React Router: 22.22.0
+- Astro: 22.23.4
+
+The generated `lint-staged` hook needs 22.22.1 in every framework. The latest Node 22 or 24 release covers all of them and includes current security fixes.
+
 ## What It Generates
 
 - Next.js App Router project with TypeScript, Tailwind, ESLint, and `@/*` alias.
