@@ -241,6 +241,8 @@ export const cliE2eScenarios = [
     packageManager: 'pnpm',
     execution: { requires: ['pnpm'] },
     ssrAdapter: 'cloudflare',
+    // Adapter 15 writes the Worker to .cloudflare/, which `check` must not read.
+    buildBeforeCheck: true,
     args: [
       '--framework',
       'astro',
