@@ -1,6 +1,6 @@
 # ADR-0001: Raise the Node engine floor to 22.13.0
 
-**Status**: Accepted
+**Status**: Superseded by [ADR-0009](0009-node-floor-22-22.md)
 **Date**: 2026-07-07
 
 ## Context
