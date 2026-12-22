@@ -5,7 +5,7 @@ import type { CreateOptions, IconLibrary, PackageManager } from '../types.js';
 import type { FrameworkAdapter } from '../frameworks/types.js';
 import { featureDocs, featureDoctorIgnoredRules } from '../features/registry.js';
 import { getCatRender } from './icons.js';
-import { testReportDirs } from './ignores.js';
+import { cloudflareOutputDir, testReportDirs, usesCloudflareAdapter } from './ignores.js';
 
 export const prettierConfig = `{
   "semi": true,
@@ -63,6 +63,8 @@ package-lock.json
 .react-scan
 # Test reports; Playwright's HTML report bundles minified trace-viewer scripts.
 ${testReportDirs.join('\n')}
+# Worker built by the Astro Cloudflare adapter.
+${cloudflareOutputDir}
 # A CLAUDE.md symlink checks out on Windows as a text file without a trailing
 # newline, which Prettier would rewrite.
 CLAUDE.md
@@ -387,7 +389,8 @@ import '../styles/global.css';
 
 export function renderReactDoctorConfig(
   layout: FrameworkAdapter['layout'],
-  options: Pick<CreateOptions, 'framework' | 'motion' | 'query'>,
+  options: Pick<CreateOptions, 'framework' | 'motion' | 'query'> &
+    Partial<Pick<CreateOptions, 'ssr' | 'astroAdapter'>>,
   framework: CreateOptions['framework']
 ) {
   // React Doctor already skips build output and most dot directories, but not
@@ -397,6 +400,7 @@ export function renderReactDoctorConfig(
     '.claude/**',
     `${layout.uiDir}/**`,
     ...testReportDirs.map((dir) => `${dir}/**`),
+    ...(usesCloudflareAdapter(options) ? [`${cloudflareOutputDir}/**`] : []),
   ];
   // React Doctor 0.5.4 reports require-reduced-motion for Next App Router
   // even when app/globals.css contains the media query and the Motion wrapper

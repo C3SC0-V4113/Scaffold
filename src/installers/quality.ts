@@ -18,7 +18,7 @@ import {
   knownIconPackages,
   resolveIconLibrary,
 } from '../templates/icons.js';
-import { agentStateDirs, testReportDirs, usesCloudflareAdapter } from '../templates/ignores.js';
+import { agentStateDirs, cloudflareOutputDir, testReportDirs, usesCloudflareAdapter } from '../templates/ignores.js';
 import type { CreateOptions, Executor, IconLibrary } from '../types.js';
 import { buildDevDependencies, pinnedSpecifier } from './config-model.js';
 import {
@@ -65,7 +65,12 @@ function renderCommitMsgHook(packageManager: string) {
  * deployed. `.dev.vars` is the one that matters: it holds Cloudflare secrets,
  * and purrfold installs the adapter that reads it.
  */
-const cloudflareGitIgnoreEntries = ['.wrangler/', '.dev.vars', 'worker-configuration.d.ts'];
+const cloudflareGitIgnoreEntries = [
+  `${cloudflareOutputDir}/`,
+  '.wrangler/',
+  '.dev.vars',
+  'worker-configuration.d.ts',
+];
 
 export async function appendGitIgnore(
   projectRoot: string,

@@ -388,6 +388,24 @@ function runGeneratedCheck(projectRoot, packageManager, env) {
   return result.output;
 }
 
+/**
+ * Build output left on disk is what most users have when they run `check`, and
+ * a fresh scaffold never does, so a tool reading it goes unnoticed otherwise.
+ */
+function runGeneratedBuild(projectRoot, packageManager, env) {
+  const command = packageManager ?? 'npm';
+  const result = runProcess(command, packageManagerRunArgs(command, 'build'), {
+    cwd: projectRoot,
+    env,
+    timeoutMs: 10 * 60 * 1000,
+  });
+
+  if (result.status !== 0) {
+    throw new Error(`Generated app build failed in ${projectRoot} with ${command} run build\n${result.output}`);
+  }
+  assertPath(projectRoot, '.cloudflare/output');
+}
+
 function runGeneratedE2e(projectRoot, packageManager, env, { checkBrowserErrors = false } = {}) {
   const command = packageManager ?? 'npm';
   const install = runProcess(
@@ -762,7 +780,7 @@ export function assertGeneratedApp(projectRoot, expected) {
       throw new Error(`.gitignore should ignore ${entry}`);
     }
   }
-  for (const entry of ['.wrangler/', '.dev.vars', 'worker-configuration.d.ts']) {
+  for (const entry of ['.cloudflare/', '.wrangler/', '.dev.vars', 'worker-configuration.d.ts']) {
     const ignored = gitIgnoreEntries.includes(entry);
     if (expected.ssrAdapter === 'cloudflare' && !ignored) {
       throw new Error(`.gitignore should ignore ${entry} for the Cloudflare adapter`);
@@ -1493,6 +1511,9 @@ export async function runScenario(scenario, context, cliPath, options = {}) {
       ssrAdapter: scenario.ssrAdapter,
     });
     assertRepositoryInvariant(projectRoot, !scenario.expect.skipInstall);
+    if (scenario.buildBeforeCheck) {
+      runGeneratedBuild(projectRoot, scenario.packageManager, scenarioContext.env);
+    }
     const checkOutput = scenario.expect.skipInstall
       ? ''
       : runGeneratedCheck(projectRoot, scenario.packageManager, scenarioContext.env);
