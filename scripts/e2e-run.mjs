@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Acts on a finished E2E run through the `gh` CLI. The decisions live in
+// Acts on a finished E2E or CI run through the `gh` CLI. The decisions live in
 // scripts/e2e-run-rules.mjs so they can be unit-tested.
 //
 // Every command writes to GitHub: do not run it locally against a real run.
@@ -81,6 +81,8 @@ function retry() {
       ? apiLines(`repos/${repo}/pulls?state=open&per_page=100`, '.[] | .head.sha')
       : [];
   const decision = decideRetry({
+    workflow: run.name,
+    failures: run.conclusion === 'failure' ? collectFailures() : [],
     event: run.event,
     attempt: run.run_attempt,
     conclusion: run.conclusion,

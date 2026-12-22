@@ -11,8 +11,9 @@ const base = { runUrl: 'https://example.test/run', today: '2026-12-21', ongoing:
 
 describe('decideRetry', () => {
   it('retries the first failed nightly, once', () => {
-    expect(decideRetry({ event: 'schedule', attempt: 1, conclusion: 'failure' }).retry).toBe(true);
-    expect(decideRetry({ event: 'schedule', attempt: 2, conclusion: 'failure' }).retry).toBe(false);
+    const nightly = { workflow: 'E2E', event: 'schedule', conclusion: 'failure', failures: [{ noRunner: true }] };
+    expect(decideRetry({ ...nightly, attempt: 1 }).retry).toBe(true);
+    expect(decideRetry({ ...nightly, attempt: 2 }).retry).toBe(false);
   });
 
   it('ignores runs that did not fail or were started by hand', () => {
@@ -22,9 +23,30 @@ describe('decideRetry', () => {
   });
 
   it('retries a pull request only while the commit is still its head', () => {
-    const run = { event: 'pull_request', attempt: 1, conclusion: 'failure', headSha: 'aaa' };
+    const run = { workflow: 'E2E', event: 'pull_request', attempt: 1, conclusion: 'failure', headSha: 'aaa' };
     expect(decideRetry({ ...run, openPullHeads: ['aaa', 'bbb'] }).retry).toBe(true);
     expect(decideRetry({ ...run, openPullHeads: ['bbb'] }).retry).toBe(false);
+  });
+
+  describe('on a pull request', () => {
+    const run = { event: 'pull_request', conclusion: 'failure', headSha: 'aaa', openPullHeads: ['aaa'] };
+    const starved = [{ noRunner: true }, { noRunner: true }];
+    const mixed = [{ noRunner: true }, { noRunner: false }];
+
+    it.each(['E2E', 'CI'])('retries %s twice when no failed job got a runner', (workflow) => {
+      const retry = (attempt: number) => decideRetry({ ...run, workflow, attempt, failures: starved }).retry;
+      expect([retry(1), retry(2), retry(3)]).toEqual([true, true, false]);
+    });
+
+    it('retries a real E2E failure once', () => {
+      const retry = (attempt: number) => decideRetry({ ...run, workflow: 'E2E', attempt, failures: mixed }).retry;
+      expect([retry(1), retry(2)]).toEqual([true, false]);
+    });
+
+    it('never retries CI when a job ran and failed, or the cause is unknown', () => {
+      expect(decideRetry({ ...run, workflow: 'CI', attempt: 1, failures: mixed }).retry).toBe(false);
+      expect(decideRetry({ ...run, workflow: 'CI', attempt: 1, failures: [] }).retry).toBe(false);
+    });
   });
 });
 
@@ -61,13 +83,15 @@ describe('nightly report', () => {
   });
 });
 
-describe('E2E retry workflow', () => {
+describe('retry workflow', () => {
   const read = (file: string) => readFileSync(path.join(process.cwd(), '.github', 'workflows', file), 'utf8');
 
-  it('follows the E2E workflow by name and never checks out pull request code', () => {
+  it('follows both workflows by name and never checks out pull request code', () => {
     const retry = read('e2e-retry.yml');
     expect(read('e2e.yml')).toMatch(/^name: E2E$/m);
-    expect(retry).toContain('workflows: [E2E]');
+    expect(read('ci.yml')).toMatch(/^name: CI$/m);
+    expect(retry).toContain('workflows: [E2E, CI]');
+    expect(retry).toContain('run_attempt < 3');
     expect(retry).not.toMatch(/^\s+ref:/m);
   });
 
