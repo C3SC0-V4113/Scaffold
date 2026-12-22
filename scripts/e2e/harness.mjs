@@ -662,6 +662,18 @@ export function assertGeneratedApp(projectRoot, expected) {
   const layout = frameworkLayouts[framework];
   const globalStylesheet = layout.globalStylesheet;
 
+  // purrfold refuses to scaffold below this version, so it has to follow the
+  // framework: too low lets a broken app through, too high blocks people.
+  const minimumNode = generatedVersions.nodeMinimums[framework];
+  if (minimumNode && !expected.skipInstall) {
+    const { engines } = readJson(path.join(projectRoot, 'node_modules', framework, 'package.json'));
+    if (engines?.node !== `>=${minimumNode}`) {
+      throw new Error(
+        `${framework} declares engines.node "${engines?.node}"; update nodeMinimums.${framework} (${minimumNode}) in src/versions.json and the README.`
+      );
+    }
+  }
+
   assertPath(projectRoot, 'DESIGN.md');
   assertIncludes(
     readFileSync(path.join(projectRoot, 'DESIGN.md'), 'utf8'),

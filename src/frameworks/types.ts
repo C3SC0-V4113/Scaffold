@@ -13,6 +13,8 @@ export interface FrameworkAdapter {
   id: Framework;
   label: string;
   description: string;
+  /** Oldest Node (`x.y.z`) the framework runs on, when newer than purrfold's own floor. */
+  minimumNode?: string;
   capabilities: {
     packageManagers: readonly PackageManager[];
     rendering?: {

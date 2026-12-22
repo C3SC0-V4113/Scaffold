@@ -5,6 +5,7 @@ import {
   ASTRO_DEPENDENCY_VERSION_OVERRIDES,
   buildScripts,
   FRAMEWORK_DEVELOPMENT_DEPENDENCIES,
+  FRAMEWORK_NODE_MINIMUMS,
   FRAMEWORK_PACKAGE_SCRIPT_CONFIG,
 } from '../../installers/config-model.js';
 import {
@@ -36,6 +37,7 @@ export const astroAdapter: FrameworkAdapter = {
   id: 'astro',
   label: 'Astro',
   description: 'React-enabled Astro scaffold for shadcn-compatible projects.',
+  minimumNode: FRAMEWORK_NODE_MINIMUMS.astro,
   capabilities: {
     packageManagers: ['npm', 'pnpm'],
     rendering: {

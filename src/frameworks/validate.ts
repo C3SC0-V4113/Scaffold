@@ -9,6 +9,23 @@ function formatChoices(values: readonly string[]) {
   return `${values.slice(0, -1).join(', ')}, or ${values.at(-1)}`;
 }
 
+/** Stops before anything is written: Astro's own commands refuse an older Node. */
+export function assertFrameworkNodeVersion(
+  adapter: Pick<FrameworkAdapter, 'label' | 'minimumNode'>,
+  nodeVersion = process.versions.node,
+) {
+  if (adapter.minimumNode === undefined) return;
+
+  const current = nodeVersion.split('.').map((part) => Number.parseInt(part, 10));
+  const minimum = adapter.minimumNode.split('.').map(Number);
+  const index = minimum.findIndex((part, position) => part !== current[position]);
+  if (index === -1 || current[index] > minimum[index]) return;
+
+  throw new Error(
+    `${adapter.label} needs Node ${adapter.minimumNode} or newer, and this is Node ${nodeVersion}. Install the latest Node 22 or 24, or choose another framework.`,
+  );
+}
+
 export function validateFrameworkOptions(
   adapter: FrameworkAdapter,
   packageManager: PackageManager,

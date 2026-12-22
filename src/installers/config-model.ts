@@ -53,6 +53,13 @@ export const FRAMEWORK_DEPENDENCY_OVERRIDES: Record<
 };
 
 /**
+ * Frameworks that need a newer Node than purrfold's own `engines` floor. The
+ * E2E harness compares each entry with the framework's published `engines`.
+ */
+export const FRAMEWORK_NODE_MINIMUMS: Partial<Record<Framework, string>> =
+  versions.nodeMinimums;
+
+/**
  * Turn a bare package name into a pinned `name@version` install specifier,
  * honoring framework-specific overrides. Throws if the dependency has no
  * registered pin so an unpinned dependency can never silently ship.
