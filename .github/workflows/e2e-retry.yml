@@ -1,0 +1,37 @@
+# Retries the failed jobs of an E2E run once, for nightlies and pull requests.
+#
+# It is a separate workflow because a run cannot re-run itself while it is still
+# in progress. The decision lives in scripts/e2e-run-rules.mjs.
+name: E2E retry
+
+on:
+  workflow_run:
+    workflows: [E2E]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    name: retry failed E2E jobs once
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      # workflow_run holds a write token even for forks. This checks out the
+      # default branch, never the pull request's code: do not point it elsewhere.
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Retry the failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: node scripts/e2e-run.mjs retry
