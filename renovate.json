@@ -78,6 +78,12 @@
   ],
   "packageRules": [
     {
+      "description": "pnpm 11+ refuses versions younger than 24 hours, so a fresher pin breaks every pnpm app until it ages. npm only: GitHub tags may lack the timestamp this check needs.",
+      "matchFileNames": ["src/versions.json"],
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "1 day"
+    },
+    {
       "description": "Group non-major pin bumps into one weekly PR; the full E2E matrix in .github/workflows/e2e.yml validates it before merge.",
       "matchFileNames": ["src/versions.json"],
       "matchUpdateTypes": ["minor", "patch"],
