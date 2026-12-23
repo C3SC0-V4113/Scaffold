@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { frameworkAdapters, frameworkRegistry, getFrameworkAdapter } from '../src/frameworks/registry.js';
 import { reactRouterAdapter } from '../src/frameworks/react-router/index.js';
-import { resolveServerAdapter, validateFrameworkOptions } from '../src/frameworks/validate.js';
+import { assertFrameworkNodeVersion, resolveServerAdapter, validateFrameworkOptions } from '../src/frameworks/validate.js';
 import { DryRunExecutor } from '../src/executor.js';
 import { playwrightConfig, renderPlaywrightConfig } from '../src/templates/files.js';
 import type { CreateOptions, Framework } from '../src/types.js';
@@ -20,6 +20,24 @@ describe('framework adapter registry', () => {
     expect(getFrameworkAdapter('astro')).toBe(frameworkAdapters.astro);
     expect(getFrameworkAdapter('vite')).toBe(frameworkAdapters.vite);
     expect(getFrameworkAdapter('react-router')).toBe(frameworkAdapters['react-router']);
+  });
+});
+
+describe('framework Node minimum', () => {
+  const { astro, next } = frameworkAdapters;
+
+  it.each(['22.22.2', '22.23.3', '20.19.0'])('stops Astro on Node %s', (version) => {
+    expect(() => assertFrameworkNodeVersion(astro, version)).toThrow(
+      `Astro needs Node 22.23.4 or newer, and this is Node ${version}.`,
+    );
+  });
+
+  it.each(['22.23.4', '22.24.0', '24.15.0', '26.0.0-nightly'])('accepts Astro on Node %s', (version) => {
+    expect(() => assertFrameworkNodeVersion(astro, version)).not.toThrow();
+  });
+
+  it('leaves frameworks without their own minimum to the engines range', () => {
+    expect(() => assertFrameworkNodeVersion(next, '22.22.2')).not.toThrow();
   });
 });
 

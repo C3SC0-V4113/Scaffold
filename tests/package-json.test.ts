@@ -52,7 +52,11 @@ describe('package.json quality config', () => {
       engines?: { node?: string };
     };
 
-    expect(packageJson.engines?.node).toBe('>=22.13.0');
+    expect(packageJson.engines?.node).toBe('^22.22.2 || ^24.15.0 || >=26.0.0');
+
+    // The node-floor job proves the range, so it has to run its lowest version.
+    const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+    expect(ci).toContain('node-version: 22.22.2');
   });
 
   it('packs every file the installed CLI needs at runtime', () => {

@@ -6,7 +6,8 @@ the conventions that automated contributors must follow.
 
 ## Getting set up
 
-Requires Node `>=22.13.0` (see [ADR-0001](docs/adr/0001-node-engine-floor.md)).
+Use the latest Node 22 or 24. The CLI supports `^22.22.2 || ^24.15.0 || >=26.0.0` (see
+[ADR-0009](docs/adr/0009-node-floor-22-22.md)), but the Astro tests need 22.23.4.
 
 ```bash
 npm install

@@ -3,7 +3,7 @@ import { confirm, select } from '@inquirer/prompts';
 import { DryRunExecutor, RealExecutor } from '../executor.js';
 import { installEnabledFeatures } from '../features/registry.js';
 import { defaultFramework, frameworkRegistry, getFrameworkAdapter, isFramework } from '../frameworks/registry.js';
-import { resolveServerAdapter, validateFrameworkOptions } from '../frameworks/validate.js';
+import { assertFrameworkNodeVersion, resolveServerAdapter, validateFrameworkOptions } from '../frameworks/validate.js';
 import { getPackageManagerCommands } from '../package-manager.js';
 import { installCiWorkflows } from '../installers/ci.js';
 import { installDocsAndClaude } from '../installers/docs.js';
@@ -160,9 +160,10 @@ export async function resolveCreateOptions(
 ): Promise<CreateOptions> {
   const yes = flags.yes ?? false;
   const framework = await resolveFramework(flags);
+  const frameworkAdapter = getFrameworkAdapter(framework);
+  assertFrameworkNodeVersion(frameworkAdapter);
   const packageManager = await resolvePackageManager(flags);
 
-  const frameworkAdapter = getFrameworkAdapter(framework);
   validateFrameworkOptions(frameworkAdapter, packageManager, flags);
   const router = await resolveRouter(frameworkAdapter, flags.router, yes);
   const rendering = frameworkAdapter.capabilities.rendering;

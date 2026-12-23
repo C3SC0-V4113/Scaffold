@@ -21,13 +21,6 @@ updates:
         update-types:
           - minor
           - patch
-    ignore:
-      # @inquirer/prompts 9 dropped Node <22.22.2, but purrfold supports
-      # >=22.13.0 (docs/adr/0001-node-engine-floor.md). CI runs the latest
-      # Node 22, so the bump looks green there. Remove this when the floor
-      # moves; Node 22 reaches end of life on 2027-04-30.
-      - dependency-name: '@inquirer/prompts'
-        versions: ['>=9']
 
   - package-ecosystem: github-actions
     directory: /

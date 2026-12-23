@@ -15,14 +15,14 @@ V1 supports new projects created with `create-next-app@latest`, `create-astro@la
 
 ### Node version
 
-The CLI runs on Node 22.13.0 or newer. The apps it generates can need a newer one, because each framework sets its own minimum:
+The CLI runs on Node 22.22.2 or newer within Node 22, 24.15.0 or newer within Node 24, and Node 26 or newer. Each framework also sets its own minimum:
 
 - Next.js: 20.9
 - Vite: 20.19 or 22.12
 - React Router: 22.22.0
-- Astro: 22.23.4
+- Astro: 22.23.4 (purrfold stops before creating files on an older Node)
 
-The generated `lint-staged` hook needs 22.22.1 in every framework. The latest Node 22 or 24 release covers all of them and includes current security fixes.
+The latest Node 22 or 24 release covers all of them and includes current security fixes.
 
 ## What It Generates
 
