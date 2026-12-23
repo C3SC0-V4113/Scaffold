@@ -1,5 +1,16 @@
 # purrfold
 
+## 0.13.0
+
+### Minor Changes
+
+- 5a23e7d: Pin `@astrojs/cloudflare` 15 in generated Astro apps that use the Cloudflare adapter, up from 14. The adapter now writes the built Worker to `.cloudflare/`, so generated apps keep that folder out of Git, ESLint, Prettier, and React Doctor; without this, `check` failed after a build. Version 15 reads `cloudflare.config.ts` instead of a Wrangler file and deploys with `cf` instead of `wrangler`.
+- 19f380c: Require Node `^22.22.2 || ^24.15.0 || >=26.0.0` and update the prompts to `@inquirer/prompts` 10. Node 22 stays supported from 22.22.2. Choosing Astro on a Node older than 22.23.4, which Astro itself refuses to run on, now stops with a clear message before any file is created.
+
+### Patch Changes
+
+- d8c9fa6: Update the dependency pins for generated apps: React Router 8.5.5, eslint-config-next 16.5.3, eslint-config-prettier 10.2.0, Prettier 3.10.3, lint-staged 17.7.1, jsdom 31.3.0, Playwright 1.66.1, Node types 26.6.12, eslint-plugin-playwright 2.12.3, lucide-react 1.94.0, Tabler icons 3.61.0, Astro 7.5.3 and its Node 11.2.2, Vercel 12.0.3, Netlify 8.3.0, and Cloudflare 14.4.11 adapters, TanStack Query 5.108.9, typescript-eslint 8.77.0, Motion 15.0.3, Vite 8.4.5, and the pnpm fallback 12.30.1.
+
 ## 0.12.0
 
 ### Minor Changes
