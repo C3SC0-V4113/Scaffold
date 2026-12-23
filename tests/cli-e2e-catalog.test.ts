@@ -201,6 +201,7 @@ describe('CLI E2E catalog boundary', () => {
 
     expect(workflow).toContain('runs-on: ${{ matrix.scenario.os }}');
     expect(workflow).toContain('name: ${{ matrix.scenario.jobName }}');
+    expect(workflow).toContain('version: ${{ matrix.scenario.execution.pnpm }}');
 
     // No runner family may be pinned on the scenario job: which OS a scenario
     // runs on is scenario metadata, not workflow knowledge. Anchored on the

@@ -1187,7 +1187,11 @@ export function assertGeneratedApp(projectRoot, expected) {
     assertIncludes(workspace, 'trustPolicyExclude:', 'pnpm-workspace.yaml');
     assertIncludes(workspace, 'verifyDepsBeforeRun: false', 'pnpm-workspace.yaml');
     assertIncludes(workspace, 'allowBuilds:', 'pnpm-workspace.yaml');
-    assertIncludes(workspace, 'unrs-resolver: true', 'pnpm-workspace.yaml');
+    // From pnpm 11 on, create-next-app writes `unrs-resolver: false` itself, and
+    // purrfold keeps a decided value. Everywhere else purrfold is the one deciding.
+    if (framework !== 'next' || !/^\s+unrs-resolver: false$/m.test(workspace)) {
+      assertIncludes(workspace, 'unrs-resolver: true', 'pnpm-workspace.yaml');
+    }
 
     // pnpm 11 writes this placeholder for an undecided build script and then
     // refuses to install, so any survivor is a scaffold that cannot be

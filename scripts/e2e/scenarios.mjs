@@ -1,4 +1,4 @@
-import { pinnedDependency } from './catalog.mjs';
+import { generatedVersions, pinnedDependency } from './catalog.mjs';
 
 // Real generation runs on Ubuntu for every scenario. A couple of representative
 // scenarios also run on Windows and macOS, because scaffolding failures are
@@ -7,6 +7,13 @@ import { pinnedDependency } from './catalog.mjs';
 // hardlink) that dry-run scenarios never reach.
 export const defaultRunners = ['ubuntu-latest'];
 export const crossPlatformRunners = ['ubuntu-latest', 'windows-latest', 'macos-latest'];
+
+// pnpm 11 changed what a scaffold has to survive: undecided build scripts are
+// fatal, create-next-app writes `allowBuilds`, and new releases wait 24 hours.
+// Most scenarios stay on pnpm 10, which people still run. The ones marked
+// `pnpm: pinnedPnpm` run the version generated apps are pinned to.
+export const defaultPnpm = '10';
+export const pinnedPnpm = generatedVersions.toolchain.pnpm;
 
 export const cliE2eScenarios = [
   {
@@ -63,7 +70,7 @@ export const cliE2eScenarios = [
     name: 'pnpm-b2-e2e',
     kind: 'real',
     packageManager: 'pnpm',
-    execution: { requires: ['pnpm'] },
+    execution: { requires: ['pnpm'], pnpm: pinnedPnpm },
     // Carries `--ci`: the only real scenario that generates both workflows, and
     // it does so on the pnpm branch, which is the one with a package-manager
     // setup step to get wrong.
@@ -234,12 +241,12 @@ export const cliE2eScenarios = [
     // The combination that shipped issue #88 with no coverage at all: the npm
     // SSR adapter scenarios cannot reach the failure. Cloudflare pulls in
     // workerd, while pnpm 11 turns an undecided build script into a fatal error
-    // rather than a warning — and versions.json pins generated apps to pnpm 11.
+    // rather than a warning — and versions.json pins generated apps past that.
     name: 'astro-pnpm-ssr-cloudflare',
     kind: 'real',
     framework: 'astro',
     packageManager: 'pnpm',
-    execution: { requires: ['pnpm'] },
+    execution: { requires: ['pnpm'], pnpm: pinnedPnpm },
     ssrAdapter: 'cloudflare',
     // Adapter 15 writes the Worker to .cloudflare/, which `check` must not read.
     buildBeforeCheck: true,
@@ -775,6 +782,7 @@ export function scenarioMetadata(scenarios = cliE2eScenarios) {
     execution: {
       requires: scenario.execution?.requires ?? [],
       os: scenario.execution?.os ?? defaultRunners,
+      ...(scenario.packageManager === 'pnpm' ? { pnpm: scenario.execution?.pnpm ?? defaultPnpm } : {}),
     },
   }));
 }

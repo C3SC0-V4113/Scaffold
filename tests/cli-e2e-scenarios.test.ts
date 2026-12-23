@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { pinnedSpecifier } from '../src/installers/config-model.js';
+import versions from '../src/versions.json' with { type: 'json' };
 
 type CliE2eScenario = {
   name: string;
@@ -40,7 +41,7 @@ type ScenarioMetadata = {
   heavy: boolean;
   requiresTty: boolean;
   e2eEnv?: Record<string, string>;
-  execution: { requires: string[]; os: string[] };
+  execution: { requires: string[]; os: string[]; pnpm?: string };
 };
 
 type ScenarioMatrixEntry = ScenarioMetadata & { os: string; jobName: string };
@@ -123,6 +124,19 @@ describe('CLI E2E scenario definitions', () => {
     // Playwright scenarios stay Linux-only: they would triple a browser download
     // without adding anything the lighter pnpm scenario does not already prove.
     expect(crossPlatform.some((entry) => entry.name.includes('e2e'))).toBe(false);
+  });
+
+  it('covers pnpm 10 and the pnpm version generated apps are pinned to', async () => {
+    const { scenarioMatrix } = await loadScenarios();
+    const pinned = versions.toolchain.pnpm;
+    const matrix = scenarioMatrix();
+
+    const onPinned = matrix.filter((entry) => entry.execution.pnpm === pinned).map((entry) => entry.name);
+    expect(onPinned).toEqual(['pnpm-b2-e2e', 'astro-pnpm-ssr-cloudflare']);
+    for (const entry of matrix) {
+      expect(entry.execution.pnpm !== undefined).toBe(entry.packageManager === 'pnpm');
+    }
+    expect(matrix.some((entry) => entry.execution.pnpm === '10')).toBe(true);
   });
 
   it('gives every matrix entry a unique job name so checks do not collapse', async () => {
