@@ -1,12 +1,14 @@
-# Retries the failed jobs of an E2E run once, for nightlies and pull requests.
+# Retries failed jobs. An E2E run gets one retry, on nightlies and pull requests.
+# A pull request run of E2E or CI whose failed jobs never got a runner gets two.
+# A CI job that ran and failed is never retried: that would hide a flaky test.
 #
 # It is a separate workflow because a run cannot re-run itself while it is still
 # in progress. The decision lives in scripts/e2e-run-rules.mjs.
-name: E2E retry
+name: Retry failed runs
 
 on:
   workflow_run:
-    workflows: [E2E]
+    workflows: [E2E, CI]
     types: [completed]
 
 permissions:
@@ -14,8 +16,8 @@ permissions:
 
 jobs:
   retry:
-    name: retry failed E2E jobs once
-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    name: retry failed jobs
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
